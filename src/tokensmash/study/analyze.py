@@ -580,6 +580,50 @@ def _compute_coverage(
     }
 
 
+def _actuated_blocks(actuations: list[dict] | None) -> set[tuple]:
+    """Set of (repo_id, block) that have a logged on-arm actuation."""
+    out: set[tuple] = set()
+    for act in actuations or []:
+        if act.get("arm") != "on":
+            continue
+        repo_id, blk = act.get("repo_id"), act.get("block")
+        if repo_id is not None and blk is not None:
+            out.add((repo_id, blk))
+    return out
+
+
+def _filter_per_protocol(
+    kept_records: list[dict],
+    config: dict,
+    actuations: list[dict] | None,
+) -> tuple[list[dict], dict]:
+    """Drop on-arm blocks that were not actually actuated (treatment never applied).
+
+    ITT keeps every assigned block; the per-protocol estimate keeps only blocks
+    where the assigned treatment was actually delivered — on-arm blocks with a
+    logged actuation, and all off-arm blocks (no treatment is the off
+    condition, so it is always "delivered"). Removing diluted on-arm blocks
+    cannot bias the estimate because exclusion is on the treatment-delivery
+    indicator, not the outcome; it trades ITT's intent-faithfulness for power.
+    Reported ALONGSIDE ITT, never instead of it (PROTOCOL.md §3 amendment).
+    """
+    seed = bytes.fromhex(config["seed"])
+    actuated = _actuated_blocks(actuations)
+    out: list[dict] = []
+    dropped_on_blocks: set[tuple] = set()
+    for rec in kept_records:
+        repo_id = rec.get("repo_id")
+        blk = _block_for_ts(rec["started_at"])
+        if arm_for(seed, repo_id, blk) == "on" and (repo_id, blk) not in actuated:
+            dropped_on_blocks.add((repo_id, blk))
+            continue
+        out.append(rec)
+    return out, {
+        "dropped_unactuated_on_blocks": len(dropped_on_blocks),
+        "kept_records": len(out),
+    }
+
+
 # ---------------------------------------------------------------------------
 # Co-primary and secondary pipelines
 # ---------------------------------------------------------------------------
@@ -763,12 +807,21 @@ def analyze(
     # Inject label_mismatches from primary into coverage for audit
     coverage["label_mismatches"] = primary["label_mismatches"]
 
+    # --- Per-protocol primary (treatment actually delivered) ---
+    # Same primary outcome, but on-arm blocks with no logged actuation are
+    # dropped. Reported alongside ITT so a reader sees both the
+    # intent-faithful (diluted) and delivery-faithful (de-diluted) estimates.
+    pp_records, pp_tallies = _filter_per_protocol(kept_records, config, actuations)
+    per_protocol = _run_pipeline(pp_records, config, records, cost_field="cost_api_usd")
+    per_protocol["filter_tallies"] = pp_tallies
+
     return {
         "status": "ok",
         "config_study_id": config.get("study_id"),
         "config_protocol_version": config.get("protocol_version"),
         "exclusion_tallies": exclusion_tallies,
         "primary": primary,
+        "primary_per_protocol": per_protocol,
         "coprimary_codex_credits": coprimary,
         "secondary_fresh_input": secondary_fresh,
         "guardrails": guardrails,
@@ -869,9 +922,17 @@ def report(result: dict) -> str:
         return out
 
     prim = result.get("primary")
-    for line in _format_pipeline("PRIMARY — cost_api_usd (all agents)", prim):
+    for line in _format_pipeline("PRIMARY (ITT) — cost_api_usd (all agents)", prim):
         lines.append(line)
     lines.append("")
+
+    pp = result.get("primary_per_protocol")
+    if pp is not None:
+        for line in _format_pipeline("PRIMARY (per-protocol; actuated on-blocks only)", pp):
+            lines.append(line)
+        ft = pp.get("filter_tallies") or {}
+        lines.append(f"  Dropped unactuated on-blocks: {ft.get('dropped_unactuated_on_blocks', 0)}")
+        lines.append("")
 
     coprim = result.get("coprimary_codex_credits")
     for line in _format_pipeline("CO-PRIMARY — cost_codex_credits (Codex only)", coprim):

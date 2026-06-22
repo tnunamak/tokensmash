@@ -269,6 +269,7 @@ def main() -> int:
             print(f"wrote {count} scrubbed records to {output}")
             return 0
         if args.study_cmd == "analyze":
+            from tokensmash import schema as schema_mod
             from tokensmash.study import analyze as analyze_mod
             from tokensmash.study.assign import load_study_config
 
@@ -281,8 +282,20 @@ def main() -> int:
                 print(f"protocol file not found: {protocol_path} (pass --protocol)")
                 return 3
             records = load_study_sessions()
+            actuations = []
+            act_path = schema_mod.STUDY_DIR / "actuations.jsonl"
+            if act_path.exists():
+                for line in act_path.read_text().splitlines():
+                    line = line.strip()
+                    if line:
+                        try:
+                            actuations.append(json.loads(line))
+                        except json.JSONDecodeError:
+                            pass
             try:
-                result = analyze_mod.analyze(records, config, protocol_path.read_text())
+                result = analyze_mod.analyze(
+                    records, config, protocol_path.read_text(), actuations=actuations
+                )
             except analyze_mod.AnalysisRefused as refusal:
                 print(f"analysis refused: {refusal}")
                 return 3
