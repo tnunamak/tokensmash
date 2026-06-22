@@ -274,7 +274,12 @@ def ingest(
             # Attach study arm
             _attach_study(session_record, assignments, config, study_dir)
 
-            _mark_block_boundary(session_record)
+            # Codex block-boundary is decided inside the superseded sweep
+            # (only the surviving keeper of a resumed logical session is
+            # eligible), so skip the per-record pass here for codex to avoid
+            # pre-stamping a record the sweep must re-evaluate.
+            if session_record.get("agent") != "codex":
+                _mark_block_boundary(session_record)
 
             enriched_records.append(session_record)
 
@@ -323,18 +328,27 @@ def _mark_superseded_codex_rollouts(records: list[dict]) -> None:
         if logical:
             groups.setdefault(str(logical), []).append(record)
     for group in groups.values():
-        if len(group) < 2:
-            for record in group:
-                if record.get("excluded") == "codex-superseded-rollout":
-                    del record["excluded"]
-            continue
+        # The keeper is the max cumulative snapshot of the logical session.
+        # Superseded status is about TRANSCRIPT IDENTITY (which rollout file
+        # holds the real total), not arm validity, so it is decided FIRST and
+        # UNCONDITIONALLY — overwriting any other exclusion (e.g. block-
+        # boundary) that an earlier per-record pass may have set. Otherwise a
+        # superseded rollout pre-stamped block-boundary would escape this
+        # sweep and survive as a second non-superseded counter for the same
+        # logical session, double-counting its cumulative tokens.
         keeper = max(group, key=lambda r: (_record_total_tokens(r), str(r.get("transcript_id"))))
         for record in group:
             if record is keeper:
+                # Keeper is the real session; clear a stale superseded mark so
+                # it can be re-evaluated for arm-validity exclusions below.
                 if record.get("excluded") == "codex-superseded-rollout":
                     del record["excluded"]
-            elif not record.get("excluded"):
+            else:
                 record["excluded"] = "codex-superseded-rollout"
+        # The sole keeper is the only rollout eligible for a block-boundary
+        # exclusion; re-apply it now that supersession is settled.
+        if not keeper.get("excluded"):
+            _mark_block_boundary(keeper)
 
 
 def _mark_block_boundary(record: dict) -> None:
