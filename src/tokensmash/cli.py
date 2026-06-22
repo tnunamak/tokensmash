@@ -158,6 +158,7 @@ def main() -> int:
     study_analyze.add_argument("--protocol", default="PROTOCOL.md", help="Path to the registered protocol file.")
     study_install = study_sub.add_parser("install", help="Check or apply hook/launcher configuration.")
     study_install.add_argument("--apply", action="store_true", help="Idempotently write hook entries (JSON configs only).")
+    study_sub.add_parser("resweep", help="Emit commands to relaunch live agent sessions through the wrapper (raises actuation coverage).")
 
     sub.add_parser("launch", help="Actuation launcher: tokensmash launch <claude|codex> [--] [args...] (execs the agent).")
 
@@ -306,6 +307,12 @@ def main() -> int:
 
             report_data = install_report(apply=args.apply)
             print(json.dumps(report_data, indent=2, sort_keys=True))
+            return 0
+        if args.study_cmd == "resweep":
+            from tokensmash.study import resweep as resweep_mod
+
+            sessions = resweep_mod.discover_live_sessions()
+            print(resweep_mod.report(sessions))
             return 0
         return 2
     if args.cmd == "replay":
