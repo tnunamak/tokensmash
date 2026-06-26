@@ -2604,6 +2604,17 @@ def pct_reduction(before: int | float, after: int | float) -> float:
 
 
 def print_eval_sessions_table(result: dict[str, Any]) -> None:
+    # Screening output is a Layer-0 estimate, not a causal verdict. Lead with that
+    # so a number here is never quoted as "tool X saves Y%". The only causal,
+    # significance-tested result comes from `tokensmash study analyze` (Layer 1).
+    print("=" * 72)
+    print("SCREENING ESTIMATE — NOT A VERDICT.")
+    print("These are Layer-0 opportunity/realized estimates over recorded sessions,")
+    print("not a controlled measurement. Do NOT quote 'percent improvement' as a")
+    print("savings result. For a causal verdict with a p-value, run:")
+    print("    tokensmash study analyze        (see PROTOCOL.md §5)")
+    print("=" * 72)
+    print()
     sample = result.get("sample") if isinstance(result.get("sample"), dict) else {}
     if sample:
         cached_share = sample.get("cached_share_percent")
@@ -2624,9 +2635,9 @@ def print_eval_sessions_table(result: dict[str, Any]) -> None:
         "real session?",
         "baseline token spend",
         "token spend with tool",
-        "percent improvement",
+        "est. improvement (screening, not causal)",
         "future-session confidence",
-        "verdict",
+        "verdict (screening)",
     ]
     rows = []
     for row in result.get("rows", []):
