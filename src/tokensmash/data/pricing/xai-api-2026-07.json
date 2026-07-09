@@ -1,0 +1,84 @@
+{
+  "id": "xai-api-2026-07",
+  "schema_version": 1,
+  "kind": "api_usd",
+  "agent": "grok",
+  "retrieved_at": "2026-07-09",
+  "source_urls": [
+    "https://docs.x.ai/developers/models"
+  ],
+  "source_ids": [
+    "xai-models-2026-07-09"
+  ],
+  "notes": "Chat/Code API USD per 1M tokens. cache_read/write not published as separate lines \u2014 set 0. Imagine/voice SKUs are non-token and omitted from models{} (see SOURCES notes). | vendored_from: data-model-catalog-v0.5.0 (2026-07-09)",
+  "models": {
+    "grok-4.5": {
+      "fresh_input_per_m": 2.0,
+      "cache_read_per_m": 0,
+      "cache_write_per_m": 0,
+      "output_per_m": 6.0
+    },
+    "grok-4.3": {
+      "fresh_input_per_m": 1.25,
+      "cache_read_per_m": 0,
+      "cache_write_per_m": 0,
+      "output_per_m": 2.5
+    },
+    "grok-4.20-0309-reasoning": {
+      "fresh_input_per_m": 1.25,
+      "cache_read_per_m": 0,
+      "cache_write_per_m": 0,
+      "output_per_m": 2.5
+    },
+    "grok-4.20-0309-non-reasoning": {
+      "fresh_input_per_m": 1.25,
+      "cache_read_per_m": 0,
+      "cache_write_per_m": 0,
+      "output_per_m": 2.5
+    },
+    "grok-4.20-multi-agent-0309": {
+      "fresh_input_per_m": 1.25,
+      "cache_read_per_m": 0,
+      "cache_write_per_m": 0,
+      "output_per_m": 2.5
+    },
+    "grok-build-0.1": {
+      "fresh_input_per_m": 1.0,
+      "cache_read_per_m": 0,
+      "cache_write_per_m": 0,
+      "output_per_m": 2.0
+    }
+  },
+  "match": [
+    {
+      "pattern": "grok-4.5",
+      "model": "grok-4.5"
+    },
+    {
+      "pattern": "grok-4.3",
+      "model": "grok-4.3"
+    },
+    {
+      "pattern": "4.20-multi-agent",
+      "model": "grok-4.20-multi-agent-0309"
+    },
+    {
+      "pattern": "4.20-0309-reasoning",
+      "model": "grok-4.20-0309-reasoning"
+    },
+    {
+      "pattern": "4.20-0309-non",
+      "model": "grok-4.20-0309-non-reasoning"
+    },
+    {
+      "pattern": "grok-build",
+      "model": "grok-build-0.1"
+    },
+    {
+      "pattern": "grok",
+      "model": "grok-4.5",
+      "family_default": true
+    }
+  ],
+  "role": "operational"
+}

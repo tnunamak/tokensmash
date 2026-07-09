@@ -1,0 +1,138 @@
+{
+  "id": "openai-api-2026-07",
+  "schema_version": 1,
+  "kind": "api_usd",
+  "agent": "codex",
+  "retrieved_at": "2026-07-09",
+  "source_urls": [
+    "https://developers.openai.com/api/docs/pricing",
+    "https://openai.com/index/gpt-5-6/",
+    "https://openai.com/index/introducing-gpt-5-5/"
+  ],
+  "source_ids": [
+    "openai-api-pricing-2026-07-09",
+    "openai-gpt-5-6-2026-07-09",
+    "openai-gpt-5-5-2026-04-23"
+  ],
+  "notes": "Standard short-context rates USD/1MTok. GPT-5.6 cache_write = 1.25\u00d7 fresh; cache_read = 0.1\u00d7. Long-context rates (higher) exist on pricing page but are not separate model ids here \u2014 see notes. GPT-5.5/5.4 cache_write left 0 when not published as write line. | vendored_from: data-model-catalog-v0.5.0 (2026-07-09)",
+  "models": {
+    "gpt-5.6-sol": {
+      "fresh_input_per_m": 5.0,
+      "cache_read_per_m": 0.5,
+      "cache_write_per_m": 6.25,
+      "output_per_m": 30.0
+    },
+    "gpt-5.6-terra": {
+      "fresh_input_per_m": 2.5,
+      "cache_read_per_m": 0.25,
+      "cache_write_per_m": 3.125,
+      "output_per_m": 15.0
+    },
+    "gpt-5.6-luna": {
+      "fresh_input_per_m": 1.0,
+      "cache_read_per_m": 0.1,
+      "cache_write_per_m": 1.25,
+      "output_per_m": 6.0
+    },
+    "gpt-5.5": {
+      "fresh_input_per_m": 5.0,
+      "cache_read_per_m": 0.5,
+      "cache_write_per_m": 0.0,
+      "output_per_m": 30.0
+    },
+    "gpt-5.5-pro": {
+      "fresh_input_per_m": 30.0,
+      "cache_read_per_m": 0.0,
+      "cache_write_per_m": 0.0,
+      "output_per_m": 180.0
+    },
+    "gpt-5.4": {
+      "fresh_input_per_m": 2.5,
+      "cache_read_per_m": 0.25,
+      "cache_write_per_m": 0.0,
+      "output_per_m": 15.0
+    },
+    "gpt-5.4-mini": {
+      "fresh_input_per_m": 0.75,
+      "cache_read_per_m": 0.075,
+      "cache_write_per_m": 0.0,
+      "output_per_m": 4.5
+    },
+    "gpt-5.4-nano": {
+      "fresh_input_per_m": 0.2,
+      "cache_read_per_m": 0.02,
+      "cache_write_per_m": 0.0,
+      "output_per_m": 1.25
+    },
+    "gpt-5.4-pro": {
+      "fresh_input_per_m": 30.0,
+      "cache_read_per_m": 0.0,
+      "cache_write_per_m": 0.0,
+      "output_per_m": 180.0
+    },
+    "gpt-5.3-codex": {
+      "fresh_input_per_m": 1.75,
+      "cache_read_per_m": 0.175,
+      "cache_write_per_m": 0.0,
+      "output_per_m": 14.0
+    }
+  },
+  "match": [
+    {
+      "pattern": "gpt-5.6-sol",
+      "model": "gpt-5.6-sol"
+    },
+    {
+      "pattern": "gpt-5.6-terra",
+      "model": "gpt-5.6-terra"
+    },
+    {
+      "pattern": "gpt-5.6-luna",
+      "model": "gpt-5.6-luna"
+    },
+    {
+      "pattern": "5.6-sol",
+      "model": "gpt-5.6-sol"
+    },
+    {
+      "pattern": "5.6 sol",
+      "model": "gpt-5.6-sol"
+    },
+    {
+      "pattern": "gpt-5.6",
+      "model": "gpt-5.6-sol",
+      "family_default": true
+    },
+    {
+      "pattern": "gpt-5.5-pro",
+      "model": "gpt-5.5-pro"
+    },
+    {
+      "pattern": "gpt-5.5",
+      "model": "gpt-5.5",
+      "family_default": true
+    },
+    {
+      "pattern": "gpt-5.4-mini",
+      "model": "gpt-5.4-mini"
+    },
+    {
+      "pattern": "gpt-5.4-nano",
+      "model": "gpt-5.4-nano"
+    },
+    {
+      "pattern": "gpt-5.4-pro",
+      "model": "gpt-5.4-pro"
+    },
+    {
+      "pattern": "gpt-5.4",
+      "model": "gpt-5.4",
+      "family_default": true
+    },
+    {
+      "pattern": "gpt-5.3-codex",
+      "model": "gpt-5.3-codex"
+    }
+  ],
+  "role": "operational"
+}

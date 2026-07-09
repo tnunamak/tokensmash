@@ -1,0 +1,93 @@
+{
+  "id": "codex-credits-2026-07",
+  "schema_version": 1,
+  "kind": "codex_credits",
+  "agent": "codex",
+  "retrieved_at": "2026-07-09",
+  "source_urls": [
+    "https://developers.openai.com/codex/pricing",
+    "https://learn.chatgpt.com/docs/pricing"
+  ],
+  "source_ids": [
+    "openai-codex-pricing-2026-07-09"
+  ],
+  "notes": "Codex credits per 1M tokens (NOT USD). Verified 2026-07-09 against https://learn.chatgpt.com/docs/pricing rate card: Sol 250/25/1500, Terra 125/12.5/125, Luna 50/5/300, GPT-5.5 125/12.5/750, GPT-5.4 62.5/6.25/375, mini 18.75/1.875/113. Terra output 125 is intentional on the official card (not a transcription error). cache_write_per_m=0 means not separately billed (automatic caching), not free write. Quota windows on that page are plan limits \u2014 not interchangeable with credits or USD. | vendored_from: data-model-catalog-v0.5.0 (2026-07-09)",
+  "models": {
+    "gpt-5.6-sol": {
+      "fresh_input_per_m": 250,
+      "cache_read_per_m": 25,
+      "cache_write_per_m": 0,
+      "output_per_m": 1500,
+      "confidence": "high"
+    },
+    "gpt-5.6-terra": {
+      "fresh_input_per_m": 125,
+      "cache_read_per_m": 12.5,
+      "cache_write_per_m": 0,
+      "output_per_m": 125,
+      "confidence": "high"
+    },
+    "gpt-5.6-luna": {
+      "fresh_input_per_m": 50,
+      "cache_read_per_m": 5,
+      "cache_write_per_m": 0,
+      "output_per_m": 300,
+      "confidence": "high"
+    },
+    "gpt-5.5": {
+      "fresh_input_per_m": 125,
+      "cache_read_per_m": 12.5,
+      "cache_write_per_m": 0,
+      "output_per_m": 750,
+      "confidence": "high"
+    },
+    "gpt-5.4": {
+      "fresh_input_per_m": 62.5,
+      "cache_read_per_m": 6.25,
+      "cache_write_per_m": 0,
+      "output_per_m": 375,
+      "confidence": "high"
+    },
+    "gpt-5.4-mini": {
+      "fresh_input_per_m": 18.75,
+      "cache_read_per_m": 1.875,
+      "cache_write_per_m": 0,
+      "output_per_m": 113,
+      "confidence": "high"
+    }
+  },
+  "match": [
+    {
+      "pattern": "gpt-5.6-sol",
+      "model": "gpt-5.6-sol"
+    },
+    {
+      "pattern": "gpt-5.6-terra",
+      "model": "gpt-5.6-terra"
+    },
+    {
+      "pattern": "gpt-5.6-luna",
+      "model": "gpt-5.6-luna"
+    },
+    {
+      "pattern": "gpt-5.6",
+      "model": "gpt-5.6-sol",
+      "family_default": true
+    },
+    {
+      "pattern": "gpt-5.5",
+      "model": "gpt-5.5",
+      "family_default": true
+    },
+    {
+      "pattern": "gpt-5.4-mini",
+      "model": "gpt-5.4-mini"
+    },
+    {
+      "pattern": "gpt-5.4",
+      "model": "gpt-5.4",
+      "family_default": true
+    }
+  ],
+  "role": "operational"
+}
